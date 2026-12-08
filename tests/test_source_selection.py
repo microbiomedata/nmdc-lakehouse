@@ -23,6 +23,8 @@ def recipes(tmp_path):
     shutil.copyfile(ROOT / "pyproject.toml", tmp_path / "pyproject.toml")
     (tmp_path / "scripts").mkdir()
     shutil.copyfile(ROOT / "scripts/uv_with_source.sh", tmp_path / "scripts/uv_with_source.sh")
+    (tmp_path / "src/nmdc_lakehouse").mkdir(parents=True)
+    shutil.copyfile(ROOT / "src/nmdc_lakehouse/source_versions.py", tmp_path / "src/nmdc_lakehouse/source_versions.py")
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     uv = bin_dir / "uv"
@@ -89,9 +91,10 @@ def _add_release_candidate_extra(tmp_path):
     pyproject.write_text(pyproject.read_text().replace(extras, extras + candidate, 1))
 
 
-def test_wrapper_selects_a_release_candidate_extra(recipes, tmp_path):
+@pytest.mark.parametrize("selection", ["11.99.0rc2", "11.99rc2"])
+def test_wrapper_selects_a_release_candidate_extra(recipes, tmp_path, selection):
     _add_release_candidate_extra(tmp_path)
-    result, argv = recipes("cli", "--help", selection="11.99.0rc2")
+    result, argv = recipes("cli", "--help", selection=selection)
     assert result.returncode == 0, result.stderr
     assert argv == ["run", "--extra", "source-11-99", "nmdc-lakehouse", "--help"]
 
@@ -109,5 +112,15 @@ def test_wrapper_treats_two_and_three_part_releases_as_one(recipes, tmp_path, pi
     extras = "[project.optional-dependencies]\n"
     pyproject.write_text(pyproject.read_text().replace(extras, f'{extras}source-11-99 = ["nmdc-schema=={pin}"]\n', 1))
     result, argv = recipes("cli", "--help", selection=selection)
+    assert result.returncode == 0, result.stderr
+    assert argv == ["run", "--extra", "source-11-99", "nmdc-lakehouse", "--help"]
+
+
+def test_wrapper_reads_extras_written_in_any_valid_toml_form(recipes, tmp_path):
+    pyproject = tmp_path / "pyproject.toml"
+    extras = "[project.optional-dependencies]\n"
+    newest = "source-11-99 = [  # the newest release\n    'nmdc-schema==11.99.0',\n]\n"
+    pyproject.write_text(pyproject.read_text().replace(extras, extras + newest, 1))
+    result, argv = recipes("cli", "--help")
     assert result.returncode == 0, result.stderr
     assert argv == ["run", "--extra", "source-11-99", "nmdc-lakehouse", "--help"]

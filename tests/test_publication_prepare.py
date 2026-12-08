@@ -342,6 +342,17 @@ def test_source_selector_reads_configuration_before_loading_package(tmp_path, mo
     assert (options["cwd"] / "scripts/uv_with_source.sh").is_file()
 
 
+def test_another_spelling_of_the_installed_release_is_accepted(inputs):
+    config, _, manifest, output = inputs
+    installed = version("nmdc-schema")
+    other = installed.removesuffix(".0") if installed.count(".") == 2 and installed.endswith(".0") else installed + ".0"
+    data = json.loads(config.read_text())
+    data["source_version"] = other
+    config.write_text(json.dumps(data))
+    receipt = preparation.prepare_publication(config, output)
+    assert receipt["snapshot_id"] == manifest.snapshot_id
+
+
 def test_wrong_snapshot_source_fails_before_copy(inputs, monkeypatch):
     config, source, manifest, output = inputs
     other = manifest.model_copy(deep=True)

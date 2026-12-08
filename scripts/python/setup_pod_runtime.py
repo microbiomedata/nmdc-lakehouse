@@ -117,11 +117,10 @@ def setup(checkout: Path, commit: str, source_version: str) -> Path:
     return ingest
 
 
-def supported_source_versions(checkout: Path) -> list[str]:
-    """Return the nmdc-schema releases that the checkout's source-* extras pin.
+def _source_versions_module(checkout: Path):
+    """Load src/nmdc_lakehouse/source_versions.py by path.
 
-    Loads src/nmdc_lakehouse/source_versions.py by path, because no project
-    environment exists yet; that module uses only the standard library.
+    No project environment exists yet, and that module uses only the standard library.
     """
     spec = importlib.util.spec_from_file_location(
         "nmdc_lakehouse_source_versions", checkout / "src" / "nmdc_lakehouse" / "source_versions.py"
@@ -130,7 +129,12 @@ def supported_source_versions(checkout: Path) -> list[str]:
         raise SetupError("Cannot load src/nmdc_lakehouse/source_versions.py from the checkout.")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return sorted(module.source_extras(checkout / "pyproject.toml"))
+    return module
+
+
+def supported_source_versions(checkout: Path) -> list[str]:
+    """Return the nmdc-schema releases that the checkout's source-* extras pin."""
+    return sorted(_source_versions_module(checkout).source_extras(checkout / "pyproject.toml"))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -138,15 +142,21 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--commit", required=True, help="Reviewed 40-character nmdc-lakehouse commit.")
     checkout = Path(__file__).resolve().parents[2]
+    versions = _source_versions_module(checkout)
+    supported = versions.source_extras(checkout / "pyproject.toml")
     parser.add_argument(
         "--source-version",
         required=True,
-        choices=supported_source_versions(checkout),
-        help="Source version recorded in preparation.json.",
+        help="Source version recorded in preparation.json; 11.25 and 11.25.0 name the same release.",
     )
     args = parser.parse_args(argv)
     if not COMMIT.fullmatch(args.commit):
         parser.error("--commit must be a full 40-character lowercase commit hash.")
+    if versions.supported_release(args.source_version, supported) is None:
+        parser.error(
+            f"argument --source-version: invalid choice: {args.source_version!r} "
+            f"(choose from {', '.join(sorted(supported))})"
+        )
     try:
         ingest = setup(checkout, args.commit, args.source_version)
     except SetupError as error:

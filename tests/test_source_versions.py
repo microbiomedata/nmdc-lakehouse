@@ -94,3 +94,18 @@ def test_listing_marks_the_default_and_older_lists_the_rest(capsys):
     assert [line for line in lines if line.endswith("(default)")] == [f"{default} {supported[default]} (default)"]
     assert main(["--older"]) == 0
     assert sorted(capsys.readouterr().out.split()) == sorted(v for v in supported if v != default)
+
+
+def test_extra_lookup_names_the_extra_or_refuses(capsys):
+    from nmdc_lakehouse.source_versions import main
+
+    supported = source_extras(ROOT / "pyproject.toml")
+    default = default_source_version(supported)
+    assert main(["--extra"]) == 0
+    assert capsys.readouterr().out == f"{supported[default]}\n"
+    two_part = ".".join(default.split(".")[:2])
+    assert main(["--extra", two_part]) == 0
+    assert capsys.readouterr().out == f"{supported[default]}\n"
+    assert main(["--extra", "0.0.1"]) == 2
+    assert "Unsupported NMDC_SCHEMA_VERSION" in capsys.readouterr().err
+    assert main(["--extra", ""]) == 2

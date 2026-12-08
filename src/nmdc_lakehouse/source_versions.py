@@ -49,22 +49,29 @@ def default_source_version(supported: dict[str, str]) -> str:
     return max(finals, key=lambda version: tuple(int(part) for part in version.split(".")))
 
 
+RELEASE = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\.(0|[1-9]\d*))?(?:rc(0|[1-9]\d*))?")
+
+
+def _release(version: str) -> tuple[int, int, int, int | None] | None:
+    """Return ``(major, minor, patch, rc)`` for a version in normal form, else ``None``."""
+    match = RELEASE.fullmatch(version)
+    if match is None:
+        return None
+    major, minor, patch, rc = match.groups()
+    return int(major), int(minor), int(patch or 0), None if rc is None else int(rc)
+
+
 def same_release(left: str, right: str) -> bool:
     """Return whether two nmdc-schema versions name the same PEP 440 release.
 
-    Only versions already written in normal form compare equal: ``11.25`` and
-    ``11.25.0`` match, but ``v11.25.0`` or ``11.25.0 `` (from MongoDB, say) do not.
-    ``packaging`` is imported here rather than at module level so that
-    scripts/python/setup_pod_runtime.py can load this module before any project
-    environment exists; it calls only ``source_extras``.
+    Only ``X.Y`` or ``X.Y.Z`` with an optional ``rcN``, already in normal form, compare
+    equal: ``11.25`` and ``11.25.0`` match, but ``v11.25.0`` or ``11.25.0 `` (from
+    MongoDB, say) do not. This uses only the standard library, so
+    scripts/python/setup_pod_runtime.py and scripts/uv_with_source.sh can use it before
+    any project environment exists.
     """
-    from packaging.version import InvalidVersion, Version
-
-    try:
-        parsed = Version(left), Version(right)
-    except InvalidVersion:
-        return False
-    return str(parsed[0]) == left and str(parsed[1]) == right and parsed[0] == parsed[1]
+    release = _release(left)
+    return release is not None and release == _release(right)
 
 
 def supported_release(selected: str, supported: dict[str, str]) -> str | None:
@@ -72,18 +79,27 @@ def supported_release(selected: str, supported: dict[str, str]) -> str | None:
     return next((pinned for pinned in supported if same_release(pinned, selected)), None)
 
 
+_DEFAULT = object()
+
+
 def main(argv: list[str] | None = None) -> int:
     """Print the supported nmdc-schema releases, one per line, newest first.
 
     Each line is ``<version> <extra>``, and the default release is marked ``(default)``.
-    ``--older`` prints only the non-default versions, for CI loops. The module needs only
-    the standard library for this, so ``python3 src/nmdc_lakehouse/source_versions.py``
-    works before any project environment exists.
+    ``--older`` prints only the non-default versions, for CI loops. ``--extra [VERSION]``
+    prints the extra that installs VERSION, or the default release when VERSION is
+    omitted, and exits 2 when VERSION is not supported. The module needs only the
+    standard library, so ``python3 src/nmdc_lakehouse/source_versions.py`` works before
+    any project environment exists.
     """
     import argparse
+    import sys
 
     parser = argparse.ArgumentParser(description="Print the supported nmdc-schema releases, newest first.")
     parser.add_argument("--older", action="store_true", help="Print only the non-default versions.")
+    parser.add_argument(
+        "--extra", nargs="?", const=_DEFAULT, metavar="VERSION", help="Print the extra that installs VERSION."
+    )
     args = parser.parse_args(argv)
     supported = source_extras(Path(__file__).resolve().parents[2] / "pyproject.toml")
     default = default_source_version(supported)
@@ -91,7 +107,15 @@ def main(argv: list[str] | None = None) -> int:
     def key(version: str) -> tuple[int, ...]:
         return tuple(int(part) for part in re.findall(r"\d+", version))
 
-    for version in sorted(supported, key=key, reverse=True):
+    newest_first = sorted(supported, key=key, reverse=True)
+    if args.extra is not None:
+        pinned = default if args.extra is _DEFAULT else supported_release(args.extra, supported)
+        if pinned is None:
+            print(f"Unsupported NMDC_SCHEMA_VERSION; use one of: {' '.join(newest_first)}", file=sys.stderr)
+            return 2
+        print(supported[pinned])
+        return 0
+    for version in newest_first:
         if args.older:
             if version != default:
                 print(version)

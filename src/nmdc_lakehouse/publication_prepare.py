@@ -217,7 +217,7 @@ def prepare_publication(config_path: Path, root: Path) -> dict[str, Any]:
         else:
             with progress("snapshot verification and copy"):
                 original = validate_snapshot(config.snapshot)
-                if original.software.nmdc_schema_version != config.source_version:
+                if not same_release(original.software.nmdc_schema_version, config.source_version):
                     raise PreparationError("The snapshot does not describe the configured source version.")
                 snapshot.mkdir(exist_ok=True)
                 for name in [
@@ -227,7 +227,7 @@ def prepare_publication(config_path: Path, root: Path) -> dict[str, Any]:
                 ]:
                     _copy(config.snapshot / name, snapshot / name)
         manifest = validate_snapshot(snapshot)
-        if manifest.software.nmdc_schema_version != config.source_version:
+        if not same_release(manifest.software.nmdc_schema_version, config.source_version):
             raise PreparationError("The snapshot does not describe the configured source version.")
         report_path = evidence / "target-validation.json"
         if config.target_validation is not None:

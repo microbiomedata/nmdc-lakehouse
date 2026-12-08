@@ -187,6 +187,13 @@ def test_source_versions_come_from_the_pyproject_extras():
     assert setup_runtime.supported_source_versions(checkout) == sorted(source_extras(checkout / "pyproject.toml"))
 
 
+def test_main_accepts_another_spelling_of_a_supported_release(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(setup_runtime, "setup", lambda checkout, commit, source: seen.setdefault("source", source))
+    assert setup_runtime.main(["--commit", COMMIT, "--source-version", "11.24"]) == 0
+    assert seen["source"] == "11.24"
+
+
 def test_main_rejects_a_source_version_without_an_extra(capsys):
     with pytest.raises(SystemExit):
         setup_runtime.main(["--commit", COMMIT, "--source-version", "11.22.0"])
