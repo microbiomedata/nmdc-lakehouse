@@ -100,7 +100,8 @@ cd /path/to/nmdc-lakehouse
 just lock
 just install-all
 just check
-for version in $(just source-versions --older); do
+versions=$(just source-versions --older)
+for version in $versions; do
   NMDC_SCHEMA_VERSION="$version" just install-all
   NMDC_SCHEMA_VERSION="$version" just test
 done

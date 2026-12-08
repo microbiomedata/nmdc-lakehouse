@@ -41,7 +41,7 @@ production-source-version:
 
 # List the supported nmdc-schema releases (the source-* extras), marking the default.
 source-versions *ARGS:
-    @python3 src/nmdc_lakehouse/source_versions.py {{ ARGS }}
+    @uv run --no-project --quiet python src/nmdc_lakehouse/source_versions.py {{ ARGS }}
 
 # Read only MongoDB migration metadata and verify the selected source/flat pair.
 source-preflight:

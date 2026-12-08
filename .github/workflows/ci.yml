@@ -167,7 +167,10 @@ jobs:
 
       - name: Test each older supported source pair
         run: |
-          for version in $(just source-versions --older); do
+          # A failed command substitution in a for list does not stop the step, so list first.
+          versions=$(just source-versions --older)
+          test -n "$versions" || { echo "No older source releases listed" >&2; exit 1; }
+          for version in $versions; do
             echo "::group::nmdc-schema $version"
             NMDC_SCHEMA_VERSION="$version" just install
             NMDC_SCHEMA_VERSION="$version" just test

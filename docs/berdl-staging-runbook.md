@@ -11,9 +11,10 @@ what has passed in production from what remains unverified.
 
 Start with the preparation command below. Its configuration selects the source
 package and determines whether to reuse an existing snapshot or export a new one.
-Set `source_version` to the release `just production-source-version` prints.
-The September production source was 11.23.0, which the example below reuses. See
-[Choose the source release](source-versions.md).
+For a new export, set `source_version` to the release
+`just production-source-version` prints. To reuse a snapshot, set it to the
+release that snapshot records. The example below reuses the September snapshot,
+which records 11.23.0. See [Choose the source release](source-versions.md).
 A saved full validation report avoids another row-validation run.
 
 | Phase | Where | Command or operation | Completion evidence |

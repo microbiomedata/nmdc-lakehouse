@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -28,7 +29,14 @@ def recipes(tmp_path):
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     uv = bin_dir / "uv"
-    uv.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$UV_ARGUMENTS"\n')
+    # The wrapper asks source_versions.py for the extra through `uv run --no-project ... python`.
+    # Run that call for real with this interpreter, and record every other uv call.
+    uv.write_text(
+        "#!/bin/sh\n"
+        'if [ "$1 $2 $3 $4" = "run --no-project --quiet python" ]; then shift 4; '
+        f'exec "{sys.executable}" "$@"; fi\n'
+        'printf "%s\\n" "$@" > "$UV_ARGUMENTS"\n'
+    )
     uv.chmod(0o755)
     arguments = tmp_path / "uv-arguments.txt"
     env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "UV_ARGUMENTS": str(arguments)}
@@ -124,3 +132,23 @@ def test_wrapper_reads_extras_written_in_any_valid_toml_form(recipes, tmp_path):
     result, argv = recipes("cli", "--help")
     assert result.returncode == 0, result.stderr
     assert argv == ["run", "--extra", "source-11-99", "nmdc-lakehouse", "--help"]
+
+
+def test_wrapper_does_not_need_a_host_python(recipes, tmp_path):
+    # A python3 earlier on PATH that always fails stands in for a missing or pre-3.11 host Python.
+    host = tmp_path / "host-python"
+    host.mkdir()
+    (host / "python3").write_text("#!/bin/sh\necho 'host python3 must not be used' >&2\nexit 1\n")
+    (host / "python3").chmod(0o755)
+    arguments = tmp_path / "uv-arguments.txt"
+    env = {
+        **os.environ,
+        "PATH": f"{host}{os.pathsep}{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}",
+        "UV_ARGUMENTS": str(arguments),
+        "NMDC_SCHEMA_VERSION": "11.24",
+    }
+    result = subprocess.run(
+        ["bash", "scripts/uv_with_source.sh", "run", "x"], cwd=tmp_path, env=env, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+    assert arguments.read_text().splitlines() == ["run", "--extra", "source-11-24", "x"]

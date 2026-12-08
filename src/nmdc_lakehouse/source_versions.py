@@ -89,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     ``--older`` prints only the non-default versions, for CI loops. ``--extra [VERSION]``
     prints the extra that installs VERSION, or the default release when VERSION is
     omitted, and exits 2 when VERSION is not supported. The module needs only the
-    standard library, so ``python3 src/nmdc_lakehouse/source_versions.py`` works before
+    standard library, so ``uv run --no-project python src/nmdc_lakehouse/source_versions.py`` works before
     any project environment exists.
     """
     import argparse
