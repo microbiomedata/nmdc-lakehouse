@@ -1,10 +1,11 @@
 # From NMDC schemas to a published lakehouse snapshot
 
 This is the lifecycle map. Use the linked guides for the complete arguments and
-failure handling. Examples use source **11.23.0**, the source of the retained
-September candidate. The latest reviewed upstream tag is **11.24.0**. Choosing
-the latest schema package does not migrate MongoDB; export with the source/flat
-pair that production can actually supply.
+failure handling. `just source-versions` lists the supported source releases,
+and `just production-source-version` prints the one production runs; see
+[Choose the source release](source-versions.md). Choosing the latest schema
+package does not migrate MongoDB. Export with the source/flat pair that
+production can supply.
 
 ## Repositories, environments and versions
 
@@ -29,13 +30,13 @@ Four identities answer different questions:
 
 | Identity | Current example | Meaning |
 | --- | --- | --- |
-| Source schema | `11.23.0` or `11.24.0` | Which NMDC record contract is understood |
-| Projection | `1.3.0` | Which flattening rules are applied |
-| Flat-schema package | `0.5.0` | Which released engine and bundled artifacts are installed |
+| Source schema | A release `just source-versions` lists | Which NMDC record contract is understood |
+| Projection | `FLATTENER_VERSION` in the installed `nmdc-lakehouse-schema` | Which flattening rules are applied |
+| Flat-schema package | The `nmdc-lakehouse-schema` pin in `pyproject.toml` | Which released engine and bundled artifacts are installed |
 | Derived schema | `1.0.0` | Contract for the two computed provenance tables |
 
-The collection target combines the first two, such as
-`11.23.0+flat.1.3.0`. Neither a package install nor a documentation deployment
+The collection target combines the first two, as
+`<source release>+flat.<projection>`. Neither a package install nor a documentation deployment
 rewrites existing Parquet or lakehouse tables.
 
 ## 1. Generate and release the collection schema
@@ -47,12 +48,11 @@ strings or string arrays; collection `type` values remain data. Repeated nested
 relations can require helper tables. See the schema repository's
 [transformation contract](https://microbiomedata.github.io/nmdc-lakehouse-schema/transformation-support/).
 
-The canonical checked-in file is
-`src/nmdc_lakehouse_schema/schema/nmdc_schema_flattened.yaml` for 11.24.0.
-The compatibility file is
-`src/nmdc_lakehouse_schema/schema/compat/11.23.0/nmdc_schema_flattened.yaml`.
-The similarly named `nmdc_lakehouse_schema.yaml` is a template example, not this
-product. Never copy the example or a rendered documentation download into ETL.
+The canonical checked-in file,
+`src/nmdc_lakehouse_schema/schema/nmdc_schema_flattened.yaml`, holds the newest
+supported source release. Older releases are under
+`src/nmdc_lakehouse_schema/schema/compat/<release>/nmdc_schema_flattened.yaml`.
+Never copy a rendered documentation download into ETL.
 
 For an upstream upgrade, review the latest non-prerelease tag and edit the
 source dependency group, lockfile, supported-version selection and tests.
@@ -80,7 +80,6 @@ wheel and source archive to PyPI. Verify the workflow and published artifacts
 before changing the consumer. The package version comes from Git tags, while
 the projection version is a manually maintained constant. Follow the
 [schema release and adoption instructions](https://microbiomedata.github.io/nmdc-lakehouse-schema/schema-workflow/).
-No new release is needed to reuse the current published 0.5.0 pair.
 
 ## 2. Adopt the package in the exporter
 
@@ -95,13 +94,16 @@ merge. [Release policy](releases.md) describes the separate exporter package:
 a checkout at a reviewed immutable Git commit is sufficient for this workflow;
 an exporter PyPI release is not required, and is not automated today.
 
-<!-- unverified: example future dependency adoption; current 0.5.0 is already adopted, tracked in https://github.com/microbiomedata/nmdc-lakehouse/issues/353 -->
+<!-- unverified: example future dependency adoption, tracked in https://github.com/microbiomedata/nmdc-lakehouse/issues/353 -->
 ```bash
 cd /path/to/nmdc-lakehouse
 just lock
-NMDC_SCHEMA_VERSION=11.23.0 just install-all
-NMDC_SCHEMA_VERSION=11.23.0 just check
-NMDC_SCHEMA_VERSION=11.24.0 just check
+just install-all
+just check
+for version in $(just source-versions --older); do
+  NMDC_SCHEMA_VERSION="$version" just install-all
+  NMDC_SCHEMA_VERSION="$version" just test
+done
 just test-dist
 ```
 
@@ -145,7 +147,8 @@ Keep credentials in a private `.env` or the inherited environment, outside run
 configuration and evidence. Configure `MONGO_HOST=localhost`, `MONGO_PORT=27124`,
 `MONGO_DBNAME=nmdc`, `MONGO_DIRECT_CONNECTION=true` and the appropriate
 authentication database. Run `just tunnel` in its own terminal during export, then run
-`NMDC_SCHEMA_VERSION=11.23.0 just source-preflight` in the export terminal.
+`just source-preflight` in the export terminal, with `NMDC_SCHEMA_VERSION` set to
+the release `just production-source-version` prints.
 
 The shortest new-run path is `prepare-publication`: its JSON sets
 `source_version` and reviewed namespace descriptions. Omit `snapshot` to dump
@@ -168,7 +171,7 @@ full report, preparation performs full validation once.
 
 <!-- unverified: combined example uses the maintained local derivation and preparation commands, tracked in https://github.com/microbiomedata/nmdc-lakehouse/issues/353 -->
 ```bash
-export NMDC_SCHEMA_VERSION=11.23.0
+export NMDC_SCHEMA_VERSION="$(just production-source-version)"
 just derive-provenance local/prepared-metadata/snapshot local/derived-provenance
 just compare-provenance-queries local/prepared-metadata/snapshot local/derived-provenance local/provenance-comparison.json
 just prepare-publication local/derived-publication.json local/prepared-provenance

@@ -70,3 +70,35 @@ def same_release(left: str, right: str) -> bool:
 def supported_release(selected: str, supported: dict[str, str]) -> str | None:
     """Return the pinned version in ``supported`` that names the same release as ``selected``."""
     return next((pinned for pinned in supported if same_release(pinned, selected)), None)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Print the supported nmdc-schema releases, one per line, newest first.
+
+    Each line is ``<version> <extra>``, and the default release is marked ``(default)``.
+    ``--older`` prints only the non-default versions, for CI loops. The module needs only
+    the standard library for this, so ``python3 src/nmdc_lakehouse/source_versions.py``
+    works before any project environment exists.
+    """
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Print the supported nmdc-schema releases, newest first.")
+    parser.add_argument("--older", action="store_true", help="Print only the non-default versions.")
+    args = parser.parse_args(argv)
+    supported = source_extras(Path(__file__).resolve().parents[2] / "pyproject.toml")
+    default = default_source_version(supported)
+
+    def key(version: str) -> tuple[int, ...]:
+        return tuple(int(part) for part in re.findall(r"\d+", version))
+
+    for version in sorted(supported, key=key, reverse=True):
+        if args.older:
+            if version != default:
+                print(version)
+        else:
+            print(f"{version} {supported[version]}{' (default)' if version == default else ''}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

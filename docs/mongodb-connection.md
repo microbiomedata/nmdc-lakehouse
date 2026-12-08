@@ -194,28 +194,26 @@ just cli run-job biosample_set --dry-run
 ## Running ETL jobs
 
 Before a production run, follow the
-[source selection and rollout guide](source-schema-1124-rollout.md).
-Use `NMDC_SCHEMA_VERSION=11.23.0` while production remains on that contract;
-the default is the latest reviewed tag, 11.24.0. The Just runtime and validation
+[Choose the source release](source-versions.md) guide. Set
+`NMDC_SCHEMA_VERSION` to the release `just production-source-version` prints.
+Unset, it selects the newest supported release. The Just runtime and validation
 recipes use the selected source dependency and its matching flat artifact.
 The `build`, `lock`, and `test-dist` recipes do not select a source extra.
 Both maintained exporters
 check MongoDB migration metadata before reading and before promoting each
 collection. An incompatible migration version stops the job. The completed
 version can lag the deployed schema across the
-[releases requiring no data migration](source-schema-1124-rollout.md#completed-migration-versions-can-lag-the-deployed-schema):
-production's recorded 11.18.0 is compatible with source 11.23.0. Source 11.24.0
-still requires a completed 11.24.0 migration. The pinned schema package 0.5.0 supplies
-both matching artifacts; package installation alone does not verify production
-data or complete an export.
+[releases requiring no data migration](source-schema-1124-rollout.md#completed-migration-versions-can-lag-the-deployed-schema).
+The pinned schema package supplies a matching artifact for every supported
+release. Package installation alone does not verify production data or complete
+an export.
 
 ### Complete production dump in two terminals
 
 Use the same checkout, configured `.env`, and installed gateway key in both
-terminals. The following procedure selects source 11.23.0 and the matching
-artifact in `nmdc-lakehouse-schema==0.5.0`. Change source selection only after
-the production migration is verified, following the
-[rollout guide](source-schema-1124-rollout.md#select-production-now-and-switch-after-migration).
+terminals. The following procedure selects the source release production
+reports and its matching artifact in the pinned `nmdc-lakehouse-schema`.
+`just source-preflight` stops the run if MongoDB has not been migrated to it.
 
 **Terminal 1: open the tunnel and leave it running.** Replace the checkout path.
 If this tunnel is already open, keep its existing session instead of starting
@@ -230,10 +228,13 @@ cd /path/to/nmdc-lakehouse && just tunnel
 Replace the checkout path here too. The explicit exports override corresponding
 `.env` settings; credentials and `MONGO_AUTH_SOURCE` come from your local setup.
 
-<!-- verified: 2026-09-23 equivalent source selection, preflight, and complete export produced the 46-artifact snapshot in runs/2026-09-23-production-staging.md. -->
+<!-- unverified: on 2026-09-23 the same block with NMDC_SCHEMA_VERSION=11.23.0
+     produced the 46-artifact snapshot in runs/2026-09-23-production-staging.md.
+     Reading the version from the API has not been run in an export, and no
+     tracking issue is named here. -->
 ```bash
 cd /path/to/nmdc-lakehouse || exit
-export NMDC_SCHEMA_VERSION=11.23.0
+export NMDC_SCHEMA_VERSION="$(just production-source-version)"
 export MONGO_HOST=localhost
 export MONGO_PORT=27124
 export MONGO_DBNAME=nmdc
@@ -241,7 +242,7 @@ export MONGO_DIRECT_CONNECTION=true
 export LAKEHOUSE_SKIP_COLLECTIONS=""
 export LAKEHOUSE_DROP_EMPTY_COLS=false
 export LAKEHOUSE_SOURCE_LABEL=nmdc-production
-export LAKEHOUSE_ROOT="$PWD/local/nmdc-11.23.0-$(date +%Y%m%d_%H%M%S)"
+export LAKEHOUSE_ROOT="$PWD/local/nmdc-$NMDC_SCHEMA_VERSION-$(date +%Y%m%d_%H%M%S)"
 test ! -e "$LAKEHOUSE_ROOT" && just install-all && just source-preflight && just etl-collections
 ```
 
@@ -274,9 +275,12 @@ every populated source value was preserved; that audit remains in issue #347.
 source and output-directory exports. This produces separate evidence outside
 the snapshot and can take substantially longer than sampled validation:
 
-<!-- verified: 2026-09-23 full target validation passed for all 53,217,239 artifact rows with zero invalid rows; see runs/2026-09-23-production-staging.md. -->
+<!-- unverified: on 2026-09-23 the same command with an 11.23.0 file name passed
+     full target validation for all 53,217,239 artifact rows with zero invalid rows
+     (runs/2026-09-23-production-staging.md). The file name now comes from
+     NMDC_SCHEMA_VERSION, which has not been run, and no tracking issue is named here. -->
 ```bash
-just validate-target-rows "$LAKEHOUSE_ROOT" "$PWD/local/target-validation-11.23.0-$(date +%Y%m%d_%H%M%S).json" --mode full
+just validate-target-rows "$LAKEHOUSE_ROOT" "$PWD/local/target-validation-$NMDC_SCHEMA_VERSION-$(date +%Y%m%d_%H%M%S).json" --mode full
 ```
 
 This step is offline. Once extraction has finished, type `exit` in Terminal 1

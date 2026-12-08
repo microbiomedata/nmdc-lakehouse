@@ -1,5 +1,8 @@
 # Select the source schema and roll out the flat projection
 
+This page records the 11.24.0 rollout as of its dates. To choose a source
+release now, see [Choose the source release](source-versions.md).
+
 The default source is the latest reviewed tagged release, **11.24.0**. Set
 `NMDC_SCHEMA_VERSION=11.23.0` to select the production compatibility pair.
 The same schema-owned projection engine supports both; each source has its own

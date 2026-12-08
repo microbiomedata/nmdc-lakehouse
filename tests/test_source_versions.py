@@ -81,3 +81,16 @@ def test_two_part_final_release_is_supported_and_the_default(tmp_path):
     assert supported_release("11.25.0", supported) == "11.25"
     assert supported_release("11.24", supported) == "11.24.0"
     assert supported_release("11.26.0", supported) is None
+
+
+def test_listing_marks_the_default_and_older_lists_the_rest(capsys):
+    from nmdc_lakehouse.source_versions import main
+
+    supported = source_extras(ROOT / "pyproject.toml")
+    default = default_source_version(supported)
+    assert main([]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert sorted(line.split()[0] for line in lines) == sorted(supported)
+    assert [line for line in lines if line.endswith("(default)")] == [f"{default} {supported[default]} (default)"]
+    assert main(["--older"]) == 0
+    assert sorted(capsys.readouterr().out.split()) == sorted(v for v in supported if v != default)

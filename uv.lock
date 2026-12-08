@@ -9,6 +9,8 @@ resolution-markers = [
 conflicts = [[
     { package = "nmdc-lakehouse", extra = "source-11-23" },
     { package = "nmdc-lakehouse", extra = "source-11-24" },
+    { package = "nmdc-lakehouse", extra = "source-11-25" },
+    { package = "nmdc-lakehouse", extra = "source-11-26" },
 ]]
 
 [[package]]
@@ -1617,8 +1619,10 @@ dependencies = [
     { name = "linkml-runtime" },
     { name = "linkml-store" },
     { name = "nmdc-lakehouse-schema" },
-    { name = "nmdc-schema", version = "11.23.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "nmdc-schema", version = "11.24.0", source = { registry = "https://pypi.org/simple" }, marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
+    { name = "nmdc-schema", version = "11.23.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "nmdc-schema", version = "11.24.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "nmdc-schema", version = "11.25", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "nmdc-schema", version = "11.26.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-nmdc-lakehouse-source-11-26' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra != 'extra-14-nmdc-lakehouse-source-11-23' and extra != 'extra-14-nmdc-lakehouse-source-11-24' and extra != 'extra-14-nmdc-lakehouse-source-11-25')" },
     { name = "oaklib" },
     { name = "packaging" },
     { name = "pandas" },
@@ -1663,6 +1667,12 @@ source-11-23 = [
 source-11-24 = [
     { name = "nmdc-schema", version = "11.24.0", source = { registry = "https://pypi.org/simple" } },
 ]
+source-11-25 = [
+    { name = "nmdc-schema", version = "11.25", source = { registry = "https://pypi.org/simple" } },
+]
+source-11-26 = [
+    { name = "nmdc-schema", version = "11.26.0", source = { registry = "https://pypi.org/simple" } },
+]
 
 [package.metadata]
 requires-dist = [
@@ -1680,10 +1690,12 @@ requires-dist = [
     { name = "mkdocstrings", extras = ["python"], marker = "extra == 'docs'", specifier = ">=1.0.6" },
     { name = "mongomock", marker = "extra == 'dev'", specifier = ">=4.3" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10" },
-    { name = "nmdc-lakehouse-schema", specifier = "==0.5.0" },
-    { name = "nmdc-schema", specifier = ">=11.23.0,<=11.24.0" },
+    { name = "nmdc-lakehouse-schema", specifier = "==0.6.0" },
+    { name = "nmdc-schema", specifier = ">=11.23.0,<=11.26.0" },
     { name = "nmdc-schema", marker = "extra == 'source-11-23'", specifier = "==11.23.0" },
     { name = "nmdc-schema", marker = "extra == 'source-11-24'", specifier = "==11.24.0" },
+    { name = "nmdc-schema", marker = "extra == 'source-11-25'", specifier = "==11.25" },
+    { name = "nmdc-schema", marker = "extra == 'source-11-26'", specifier = "==11.26.0" },
     { name = "oaklib", specifier = ">=0.7.4" },
     { name = "packaging", specifier = ">=24.0" },
     { name = "pandas", specifier = ">=2.2" },
@@ -1707,18 +1719,19 @@ requires-dist = [
     { name = "tqdm", specifier = ">=4.70.0" },
     { name = "types-pyyaml", marker = "extra == 'dev'", specifier = ">=6.0.12.20260408" },
 ]
-provides-extras = ["source-11-23", "source-11-24", "dev", "docs"]
+provides-extras = ["source-11-23", "source-11-24", "source-11-25", "source-11-26", "dev", "docs"]
 
 [[package]]
 name = "nmdc-lakehouse-schema"
-version = "0.5.0"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "linkml-runtime" },
+    { name = "packaging" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/33/eb/b599836b6e61711bab4e4775808bcfc16a5c424eca5559a5fd505727f90d/nmdc_lakehouse_schema-0.5.0.tar.gz", hash = "sha256:0233f2ada45152b6ac50ec5e25fcb8e4d4c9dd47308dbde933ddf29c141b856f", size = 500172, upload-time = "2026-09-23T18:03:39.122Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3e/00/04a35687f91d7376bd200de5ef065975ff636b902b4acc9b80e5f2dc4f77/nmdc_lakehouse_schema-0.6.0.tar.gz", hash = "sha256:ef58ce3a2555040fc9251e6762ab88c7ad16f7e686156a2d9ade3f1a8750b441", size = 659827, upload-time = "2026-12-08T18:53:45.037Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3f/92/5668cb6698742a856e0fb829f583e7e909c5ad6b43d6facdc0196dd88d78/nmdc_lakehouse_schema-0.5.0-py3-none-any.whl", hash = "sha256:dd6fc6334d8e4ba1d95344f9f64f3410f20451b0549cacc1193f114549910935", size = 233682, upload-time = "2026-09-23T18:03:37.67Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/fb/31e17a03d5c1e7634f46a6a7c755025e2dd78861812d36825fa72317bd52/nmdc_lakehouse_schema-0.6.0-py3-none-any.whl", hash = "sha256:f1fc7a9d59b04a5287f391f1905fdbf1aaf4ef6b76da0ca050135abc84bcdd4f", size = 440771, upload-time = "2026-12-08T18:53:43.849Z" },
 ]
 
 [[package]]
@@ -1731,20 +1744,20 @@ resolution-markers = [
     "sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "click", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "click-log", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "deprecated", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "idna", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "jsonasobj2", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "jsonschema", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "linkml", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "linkml-runtime", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "pymongo", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "python-dotenv", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "pyyaml", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "rdflib", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "requests", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
-    { name = "urllib3", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23'" },
+    { name = "click", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "click-log", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "deprecated", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "idna", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "jsonasobj2", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "jsonschema", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "linkml", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "linkml-runtime", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "pymongo", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "python-dotenv", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "pyyaml", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "rdflib", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "requests", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "urllib3", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-23' or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/74/df/47fe489c988e91e1de43e923eb88327c7780d6641e346cc5a2e73084c84a/nmdc_schema-11.23.0.tar.gz", hash = "sha256:12060bd363963b28102ccffb4e1452da9c423d913126fc7480789596ebfb572e", size = 799042, upload-time = "2026-08-13T21:52:45.614Z" }
 wheels = [
@@ -1761,24 +1774,84 @@ resolution-markers = [
     "sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "click", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
-    { name = "click-log", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
-    { name = "deprecated", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
-    { name = "idna", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
-    { name = "jsonasobj2", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
-    { name = "jsonschema", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
-    { name = "linkml", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
-    { name = "linkml-runtime", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
-    { name = "pymongo", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
-    { name = "python-dotenv", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
-    { name = "pyyaml", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
-    { name = "rdflib", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
-    { name = "requests", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
-    { name = "urllib3", marker = "extra != 'extra-14-nmdc-lakehouse-source-11-23' or extra == 'extra-14-nmdc-lakehouse-source-11-24'" },
+    { name = "click", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "click-log", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "deprecated", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "idna", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "jsonasobj2", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "jsonschema", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "linkml", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "linkml-runtime", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "pymongo", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "python-dotenv", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "pyyaml", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "rdflib", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "requests", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "urllib3", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-24' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-25') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-25' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/d8/e8/5d7c5c55e58688968f31e28a59ca2dd850dd98b7ba92dd48c6e426180109/nmdc_schema-11.24.0.tar.gz", hash = "sha256:c3d9f55b8e8434ffe2083bd9d3ae1a8ce74daa602d4ec43b5dae60dddcadfe0e", size = 806492, upload-time = "2026-09-16T22:49:43.927Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/23/c6/8084eb767b4a8ce88433f65b6f3c62be32d6a813eaf60e9ce75f7b5bea5f/nmdc_schema-11.24.0-py3-none-any.whl", hash = "sha256:db6f22d84f611af7ba136a1d27d6163f39a7a2d2db600d00cd27bdc6ed3ff373", size = 891747, upload-time = "2026-09-16T22:49:42.274Z" },
+]
+
+[[package]]
+name = "nmdc-schema"
+version = "11.25"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "sys_platform == 'win32'",
+    "sys_platform == 'emscripten'",
+    "sys_platform != 'emscripten' and sys_platform != 'win32'",
+]
+dependencies = [
+    { name = "click", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "click-log", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "deprecated", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "idna", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "jsonasobj2", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "jsonschema", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "linkml", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "linkml-runtime", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "pymongo", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "python-dotenv", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "pyyaml", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "rdflib", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "requests", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+    { name = "urllib3", marker = "extra == 'extra-14-nmdc-lakehouse-source-11-25' or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-24') or (extra == 'extra-14-nmdc-lakehouse-source-11-23' and extra == 'extra-14-nmdc-lakehouse-source-11-26') or (extra == 'extra-14-nmdc-lakehouse-source-11-24' and extra == 'extra-14-nmdc-lakehouse-source-11-26')" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/82/80/36cf5cd2f8eb52857a8674b942580090f8e58d0fb9011285d14751b3425e/nmdc_schema-11.25.tar.gz", hash = "sha256:b7a95563822fb836b72c74a1be6ac8df7aaa182976f05832c44953b136998298", size = 874593, upload-time = "2026-10-15T18:44:18.162Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b2/09/80e87345935789f7fac896854114f15899610b482e7b0b83132a7c7b800f/nmdc_schema-11.25-py3-none-any.whl", hash = "sha256:1c0dc1fa3bc83d06a08a3a15643b343f18866bce90484cb4e6e69364d905dc78", size = 964920, upload-time = "2026-10-15T18:44:16.308Z" },
+]
+
+[[package]]
+name = "nmdc-schema"
+version = "11.26.0"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "sys_platform == 'win32'",
+    "sys_platform == 'emscripten'",
+    "sys_platform != 'emscripten' and sys_platform != 'win32'",
+]
+dependencies = [
+    { name = "click" },
+    { name = "click-log" },
+    { name = "deprecated" },
+    { name = "idna" },
+    { name = "jsonasobj2" },
+    { name = "jsonschema" },
+    { name = "linkml" },
+    { name = "linkml-runtime" },
+    { name = "pymongo" },
+    { name = "python-dotenv" },
+    { name = "pyyaml" },
+    { name = "rdflib" },
+    { name = "requests" },
+    { name = "urllib3" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c9/dc/745888920928c5fdfce096e0377318975f07d09364563e9ffee3ef83caf1/nmdc_schema-11.26.0.tar.gz", hash = "sha256:016e1a2e8068449f1a3b7c398206ad7e535f718ce32709987ecbe8a3177b31d1", size = 914079, upload-time = "2026-11-11T04:13:24.364Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/14/8e/7fc262f94f14d8fe59988525cb485c5990d67c5c28117e8fb33a720357e8/nmdc_schema-11.26.0-py3-none-any.whl", hash = "sha256:e0b3fcd9b56d097ec2a39a681696fd0e17066c392ba29bf0f17c4236d38cb1b7", size = 1008056, upload-time = "2026-11-11T04:13:22.356Z" },
 ]
 
 [[package]]

@@ -67,10 +67,11 @@ Supported exact source extras and the schema package move in a coordinated updat
 `assert_source_schema_aligned()` fails fast if the installed `nmdc-schema` differs from the source
 version the artifact was built from.
 
-The supported source selections are 11.23.0 and 11.24.0 (the default), both using
-projection 1.3.0, supplied by the published `nmdc-lakehouse-schema==0.5.0`
-dependency. The lock file records its PyPI wheel and source archive; no Git
-candidate or direct-reference metadata exception is needed.
+`just source-versions` lists the supported source selections and marks the
+default. All of them come from the published `nmdc-lakehouse-schema` release
+pinned in `pyproject.toml`. The lock file records its PyPI wheel and source
+archive, so no Git candidate or direct-reference metadata exception is needed.
+[Choose the source release](source-versions.md) says how to add a release.
 The [rollout guide](source-schema-1124-rollout.md) records output changes,
 consumer integration checks, and production-data blockers. A successful package
 installation does not establish that the source data is ready for export.

@@ -11,9 +11,9 @@ what has passed in production from what remains unverified.
 
 Start with the preparation command below. Its configuration selects the source
 package and determines whether to reuse an existing snapshot or export a new one.
-The September production source was 11.23.0; the repository default is 11.24.0.
-For source migration decisions, see
-[source-version selection](source-schema-1124-rollout.md#select-production-now-and-switch-after-migration).
+Set `source_version` to the release `just production-source-version` prints.
+The September production source was 11.23.0, which the example below reuses. See
+[Choose the source release](source-versions.md).
 A saved full validation report avoids another row-validation run.
 
 | Phase | Where | Command or operation | Completion evidence |
