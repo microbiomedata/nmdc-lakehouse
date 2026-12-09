@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -152,3 +153,13 @@ def test_wrapper_does_not_need_a_host_python(recipes, tmp_path):
     )
     assert result.returncode == 0, result.stderr
     assert arguments.read_text().splitlines() == ["run", "--extra", "source-11-24", "x"]
+
+
+def test_recipes_run_python_only_through_uv():
+    # A host python3 may be missing or older than the 3.13 that .python-version selects.
+    recipe_lines = [line for line in (ROOT / "justfile").read_text().splitlines() if line.startswith((" ", "\t"))]
+    assert not [
+        line.strip()
+        for line in recipe_lines
+        if re.search(r"\bpython3?\b", line) and not re.search(r"uv run|\{\{ uv_run \}\}", line)
+    ]

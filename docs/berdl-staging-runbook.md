@@ -12,10 +12,21 @@ what has passed in production from what remains unverified.
 Start with the preparation command below. Its configuration selects the source
 package and determines whether to reuse an existing snapshot or export a new one.
 For a new export, set `source_version` to the release
-`just production-source-version` prints. To reuse a snapshot, set it to the
-release that snapshot records. The example below reuses the September snapshot,
-which records 11.23.0. See [Choose the source release](source-versions.md).
-A saved full validation report avoids another row-validation run.
+`just production-source-version` prints. See
+[Choose the source release](source-versions.md).
+
+A snapshot can be reused only when every `target_schema_versions` entry in its
+`snapshot-manifest.json` equals the version of the flat schema installed for
+its source release, such as `11.23.0+flat.1.4.0` with nmdc-lakehouse-schema
+0.6.0. Then set `source_version` to the release that snapshot records. A snapshot
+written under an older projection fails validation with "Manifested artifact
+target schema versions do not match the published target schema." Every snapshot
+written before nmdc-lakehouse-schema 0.6.0 records projection 1.3.0 or earlier,
+including the September 2026 production snapshot and the October 2026 recovery
+copy. For those, run a new MongoDB export with the same configuration, leaving
+out `snapshot` and `target_validation`, as described below. A saved full
+validation report avoids another row-validation run only for a snapshot that
+can be reused.
 
 | Phase | Where | Command or operation | Completion evidence |
 | --- | --- | --- | --- |
@@ -41,8 +52,10 @@ preservation audit separate from the staging outcome.
 
 Use a checkout with `just` and `uv` installed, as in
 [development setup](development-setup.md). Write a JSON configuration such as
-`local/publication.json`. Input paths are relative to that configuration file;
-replace these example paths with your existing snapshot and report:
+`local/publication.json`. Input paths are relative to that configuration file.
+The example shows the reuse form, so replace these example paths with a
+snapshot and report that meet the projection rule above, and its
+`source_version` with the release that snapshot records:
 
 ```json
 {

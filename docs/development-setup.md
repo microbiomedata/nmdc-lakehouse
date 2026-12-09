@@ -35,6 +35,16 @@ The repository, uv, and pre-commit manage the remaining tools:
 | MkDocs and documentation plugins | Locked `docs` extra | uv |
 | Git hooks, including actionlint | `.pre-commit-config.yaml` | pre-commit |
 
+Workstation recipes run Python only through uv, so they use the Python that
+`.python-version` selects and never a `python3` installed on the host. Recipes
+that run before or outside the project environment, such as
+`just production-source-version`, `just source-versions`,
+`just prepare-publication` and `just publication-transfer`, use
+`uv run --no-project`. The pod steps in the
+[BERDL staging runbook](berdl-staging-runbook.md) are the exception: they run
+the pod's own `python3`, because the pod runtime is built from that interpreter
+to keep its Spark and object-store libraries.
+
 Do not install these packages individually into the environment. Refreshing
 dependency versions is an explicit lock-file change; ordinary setup uses
 `uv sync --locked`.
