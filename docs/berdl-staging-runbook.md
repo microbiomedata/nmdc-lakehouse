@@ -15,18 +15,22 @@ For a new export, set `source_version` to the release
 `just production-source-version` prints. See
 [Choose the source release](source-versions.md).
 
-A snapshot can be reused only when every `target_schema_versions` entry in its
+A metadata snapshot (manifest `scope` `full-mongodb-metadata-snapshot`) can be
+reused only when every `target_schema_versions` entry in its
 `snapshot-manifest.json` equals the version of the flat schema installed for
 its source release, such as `11.23.0+flat.1.4.0` with nmdc-lakehouse-schema
-0.6.0. Then set `source_version` to the release that snapshot records. A snapshot
-written under an older projection fails validation with "Manifested artifact
-target schema versions do not match the published target schema." Every snapshot
-written before nmdc-lakehouse-schema 0.6.0 records projection 1.3.0 or earlier,
-including the September 2026 production snapshot and the October 2026 recovery
-copy. For those, run a new MongoDB export with the same configuration, leaving
-out `snapshot` and `target_validation`, as described below. A saved full
-validation report avoids another row-validation run only for a snapshot that
-can be reused.
+0.6.0. Then set `source_version` to the release that snapshot records. A metadata
+snapshot written under an older projection fails validation with "Manifested
+artifact target schema versions do not match the published target schema."
+Every metadata snapshot written before nmdc-lakehouse-schema 0.6.0 records
+projection 1.3.0 or earlier, including the September 2026 production snapshot
+and the metadata snapshot in the October 2026 recovery copy. For those, run a
+new MongoDB export with the same configuration, leaving out `snapshot` and
+`target_validation`, as described below. A saved full validation report avoids
+another row-validation run only for a snapshot that can be reused. Derived
+provenance snapshots are checked against the provenance schema, version 1.0.0,
+which nmdc-lakehouse-schema does not supply, so this rule does not apply to them.
+See the derived provenance steps below.
 
 | Phase | Where | Command or operation | Completion evidence |
 | --- | --- | --- | --- |

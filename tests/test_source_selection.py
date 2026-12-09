@@ -69,7 +69,7 @@ def test_doctor_reaches_installed_diagnostic_without_selecting_or_syncing_source
 
 
 @pytest.mark.parametrize("recipe", ["source-preflight", "install-all"])
-@pytest.mark.parametrize("selection", ["unsupported", ""])
+@pytest.mark.parametrize("selection", ["unsupported", "", "--older", "--extra"])
 def test_source_aware_commands_reject_unsupported_selection_before_uv(recipes, recipe, selection):
     result, argv = recipes(recipe, selection=selection)
     assert result.returncode != 0

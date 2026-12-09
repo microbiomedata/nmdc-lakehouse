@@ -10,7 +10,7 @@ versions="$(dirname "$0")/../src/nmdc_lakehouse/source_versions.py"
 if [ -z "${NMDC_SCHEMA_VERSION+set}" ]; then
   source_extra=$(uv run --no-project --quiet python "$versions" --extra)
 else
-  source_extra=$(uv run --no-project --quiet python "$versions" --extra "$NMDC_SCHEMA_VERSION")
+  source_extra=$(uv run --no-project --quiet python "$versions" --extra="$NMDC_SCHEMA_VERSION")
 fi
 
 case "${1-}" in
