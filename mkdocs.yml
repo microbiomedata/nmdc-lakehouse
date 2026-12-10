@@ -12,6 +12,7 @@ nav:
   - Operations:
       - Complete publication lifecycle: publication-lifecycle.md
       - MongoDB connection: mongodb-connection.md
+      - Choose the source release: source-versions.md
       - Source schema 11.24.0 rollout: source-schema-1124-rollout.md
       - BERDL staging runbook: berdl-staging-runbook.md
       - BERDL upload: berdl-upload.md

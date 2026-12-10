@@ -142,11 +142,12 @@ jobs:
       - name: Build documentation
         run: just docs-build
 
-  # The production source pair gets its own job so it runs alongside `check` instead of after it.
-  # As a step at the end of `check` it added 512 to 607 seconds to the three main runs before this
-  # change (2026-09-29 and 2026-09-30).
-  source-11-23:
-    name: test with source 11.23.0
+  # The older supported source pairs get their own job so they run alongside `check` instead of
+  # after it. As a step at the end of `check`, one pair added 512 to 607 seconds to the three main
+  # runs before this change (2026-09-29 and 2026-09-30). The versions come from the source-* extras
+  # in pyproject.toml, so adding a release does not change this file.
+  older-sources:
+    name: test with older source releases
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -164,12 +165,17 @@ jobs:
         with:
           just-version: 1.58.0
 
-      - name: Test the complete production source pair
-        env:
-          NMDC_SCHEMA_VERSION: "11.23.0"
+      - name: Test each older supported source pair
         run: |
-          just install
-          just test
+          # A failed command substitution in a for list does not stop the step, so list first.
+          versions=$(just source-versions --older)
+          test -n "$versions" || { echo "No older source releases listed" >&2; exit 1; }
+          for version in $versions; do
+            echo "::group::nmdc-schema $version"
+            NMDC_SCHEMA_VERSION="$version" just install
+            NMDC_SCHEMA_VERSION="$version" just test
+            echo "::endgroup::"
+          done
 
   linkcheck:
     name: linkcheck

@@ -7,6 +7,7 @@ from unittest.mock import MagicMock
 import pyarrow.parquet as pq
 from linkml_runtime import SchemaView
 from nmdc_lakehouse_schema.artifacts import flat_schema_resource
+from nmdc_lakehouse_schema.transforms.schema_generator import FLATTENER_VERSION
 
 from nmdc_lakehouse import source_preflight
 from nmdc_lakehouse.jobs import collection_to_parquet as collection_module
@@ -113,7 +114,7 @@ def test_selected_pair_roundtrips_current_source_fields_and_nested_substances(tm
     assert report.selected_rows == sum(count for _table, count in result.table_rows)
     assert report.target_schema_source_package_version == installed
     assert manifest.software.nmdc_schema_version == installed
-    assert manifest.target_schema_versions == [f"{installed}+flat.1.3.0"]
+    assert manifest.target_schema_versions == [f"{installed}+flat.{FLATTENER_VERSION}"]
     assert fixtures == original
     target = SchemaView(str(flat_schema_resource(installed)))
     for table, _count in result.table_rows:

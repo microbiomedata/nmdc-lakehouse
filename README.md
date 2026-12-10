@@ -59,8 +59,8 @@ nmdc-lakehouse/
 
 ### Module responsibilities
 
-The [11.24.0 rollout guide](docs/source-schema-1124-rollout.md) describes the
-current source/schema-package pair, changed columns, and production-data gates.
+[Choose the source release](docs/source-versions.md) says how to find the
+supported nmdc-schema releases, the one production runs, and how to add one.
 
 | Package                       | Purpose                                                                 |
 |-------------------------------|-------------------------------------------------------------------------|

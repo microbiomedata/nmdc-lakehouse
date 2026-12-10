@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 
 import pyarrow.parquet as pq
 import pytest
+from nmdc_lakehouse_schema.transforms.schema_generator import FLATTENER_VERSION
 
 from nmdc_lakehouse.jobs.direct_mongo_to_parquet import DirectMongoToParquetJob
 from nmdc_lakehouse.producer_identity import direct_mapping_id
@@ -69,7 +70,8 @@ def test_run_writes_correct_row_count(tmp_path):
     assert result.tables_written == ("functional_annotation_agg",)
     metadata = pq.read_schema(tmp_path / "functional_annotation_agg.parquet").metadata
     assert metadata[b"nmdc_lakehouse.mapping"].decode() == direct_mapping_id()
-    assert metadata[b"nmdc_lakehouse.target_schema_version"].decode() == f"{version('nmdc-schema')}+flat.1.3.0"
+    expected_target = f"{version('nmdc-schema')}+flat.{FLATTENER_VERSION}"
+    assert metadata[b"nmdc_lakehouse.target_schema_version"].decode() == expected_target
 
 
 def test_run_excludes_id_from_parquet(tmp_path):

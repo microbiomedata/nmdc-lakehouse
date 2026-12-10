@@ -35,6 +35,14 @@ berdl-promotion-probe TENANT SOURCE_NAMESPACE DESTINATION_NAMESPACE OUTPUT *ARGS
 berdl-doctor SNAPSHOT_ROOT *ARGS:
     {{ uv_run }} --no-sync nmdc-lakehouse berdl-doctor "{{ SNAPSHOT_ROOT }}" {{ ARGS }}
 
+# Print the nmdc-schema release the NMDC runtime API reports, which is what production runs.
+production-source-version:
+    @curl -fsS https://api.microbiomedata.org/version | uv run --no-project --quiet python -c 'import json, sys; print(json.load(sys.stdin)["nmdc-schema"])'
+
+# List the supported nmdc-schema releases (the source-* extras), marking the default.
+source-versions *ARGS:
+    @uv run --no-project --quiet python src/nmdc_lakehouse/source_versions.py {{ ARGS }}
+
 # Read only MongoDB migration metadata and verify the selected source/flat pair.
 source-preflight:
     {{ uv_run }} nmdc-lakehouse source-preflight
@@ -45,11 +53,11 @@ validate-target-rows SNAPSHOT_ROOT REPORT *ARGS:
 
 # Select the configured source pair and prepare full validation and metadata together.
 prepare-publication CONFIGURATION OUTPUT:
-    python3 scripts/python/prepare_publication.py "{{ CONFIGURATION }}" "{{ OUTPUT }}"
+    uv run --no-project --quiet python scripts/python/prepare_publication.py "{{ CONFIGURATION }}" "{{ OUTPUT }}"
 
 # Pack, send or receive prepared files through the Jupyter Contents API using Python's standard library.
 publication-transfer *ARGS:
-    python3 scripts/python/publication_transfer.py {{ ARGS }}
+    uv run --no-project --quiet python scripts/python/publication_transfer.py {{ ARGS }}
 
 # Build the disposition, metadata and exact staging plans together in the pod.
 plan-publication ROOT CONFIGURATION:

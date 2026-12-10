@@ -33,6 +33,7 @@ data_lakehouse_ingest
 dedup
 Dedupe
 denormalized
+Dependabot
 deps
 DOIs
 dst

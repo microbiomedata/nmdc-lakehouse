@@ -5,6 +5,7 @@ import io
 import json
 import shlex
 import subprocess
+import sys
 import threading
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -234,7 +235,7 @@ def test_cli_pack_receive_and_no_extra_dependencies(prepared, tmp_path):
         transfer.main(["receive", str(inventory), str(tmp_path / "received"), "--sha256", transfer.digest(inventory)])
         == 0
     )
-    result = subprocess.run(["python3", "-S", str(SCRIPT), "--help"], capture_output=True, text=True, check=True)
+    result = subprocess.run([sys.executable, "-S", str(SCRIPT), "--help"], capture_output=True, text=True, check=True)
     assert "pack" in result.stdout and "send" in result.stdout and "receive" in result.stdout
 
 

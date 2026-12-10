@@ -8,7 +8,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 from nmdc_lakehouse_schema.artifacts import flat_schema_resource
-from nmdc_lakehouse_schema.transforms.schema_generator import DEFAULT_FLATTENED_SCHEMA_ID
+from nmdc_lakehouse_schema.transforms.schema_generator import DEFAULT_FLATTENED_SCHEMA_ID, FLATTENER_VERSION
 
 from nmdc_lakehouse.producer_identity import flattener_mapping_id
 from nmdc_lakehouse.snapshot_manifest import (
@@ -278,7 +278,7 @@ def test_schema_and_class_contract_mismatches_fail_closed(tmp_path: Path) -> Non
 
 @pytest.mark.parametrize(
     ("footer_version", "target_version"),
-    [("1", ""), ("2", f"{SOURCE_VERSION}+flat.1.3.0")],
+    [("1", ""), ("2", f"{SOURCE_VERSION}+flat.{FLATTENER_VERSION}")],
 )
 def test_matching_projection_and_legacy_v1_remain_valid(
     tmp_path: Path, footer_version: str, target_version: str
@@ -304,11 +304,15 @@ def test_matching_projection_and_legacy_v1_remain_valid(
     [
         ([f"{SOURCE_VERSION}+flat.1.1.0"], [f"{SOURCE_VERSION}+flat.1.1.0"], "versions do not match the published"),
         (
-            [f"{SOURCE_VERSION}+flat.1.3.0", f"{SOURCE_VERSION}+flat.1.1.0"],
-            [f"{SOURCE_VERSION}+flat.1.1.0", f"{SOURCE_VERSION}+flat.1.3.0"],
+            [f"{SOURCE_VERSION}+flat.{FLATTENER_VERSION}", f"{SOURCE_VERSION}+flat.1.1.0"],
+            [f"{SOURCE_VERSION}+flat.1.1.0", f"{SOURCE_VERSION}+flat.{FLATTENER_VERSION}"],
             "versions do not match the published",
         ),
-        ([f"{SOURCE_VERSION}+flat.1.3.0"], [f"{SOURCE_VERSION}+flat.1.1.0"], "versions do not match the manifested"),
+        (
+            [f"{SOURCE_VERSION}+flat.{FLATTENER_VERSION}"],
+            [f"{SOURCE_VERSION}+flat.1.1.0"],
+            "versions do not match the manifested",
+        ),
         ([""], [], "Version 2 artifacts must declare"),
     ],
 )
