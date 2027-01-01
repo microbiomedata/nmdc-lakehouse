@@ -66,7 +66,7 @@ dev = [
     "ruff>=0.16.2",
     "mypy>=1.10",
     "pre-commit>=4.6.2",
-    "shellcheck-py==0.11.0.1",
+    "shellcheck-py==0.12.0.1",
     "types-PyYAML>=6.0.12.20260408",
     # CommonMark tokeniser for scripts/python/doc_procedures.py, which is a repository
     # check rather than part of the pipeline. Declared rather than relied on through
